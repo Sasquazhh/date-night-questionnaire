@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f2">
+  <meta name="description" content="A tiny, extremely unbiased survey about our date.">
+  <title>A Very Important Date Survey</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #332b36;
+      --muted: #716575;
+      --pink: #e85d83;
+      --pink-dark: #c73f67;
+      --paper: #fffdfb;
+      --line: #f0e2e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: radial-gradient(ellipse at top, #ffe9ee 0, #fff8f2 54%, #f9f1ff 100%);
+      font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+    }
+    .card {
+      width: min(100%, 540px);
+      padding: clamp(24px, 6vw, 42px);
+      border: 1px solid #fff;
+      border-radius: 28px;
+      background: var(--paper);
+      box-shadow: 0 20px 70px #68475d1c;
+      text-align: center;
+    }
+    .sparkle { font-size: 30px; }
+    .eyebrow {
+      margin: 10px 0 8px;
+      color: var(--pink-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(27px, 7vw, 38px); line-height: 1.12; }
+    .intro, .hint { color: var(--muted); line-height: 1.55; }
+    .intro { margin: 14px auto 24px; max-width: 390px; }
+    .progress { margin: 0 0 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .question { min-height: 56px; margin: 0 0 18px; font-size: 21px; line-height: 1.3; }
+    .answers {
+      position: relative;
+      display: grid;
+      gap: 10px;
+      min-height: 194px;
+      padding: 2px;
+      align-content: start;
+    }
+    button {
+      min-height: 52px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 12px 16px;
+      color: var(--ink);
+      background: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, transform .2s ease, opacity .2s ease;
+    }
+    button:hover { border-color: #efa1b6; background: #fff5f7; }
+    button:focus-visible { outline: 3px solid #ed92aa; outline-offset: 3px; }
+    button:disabled { cursor: default; }
+    .answers button.dodging { z-index: 1; position: absolute; width: min(100%, 390px); }
+    .answers button.vanishing { opacity: 0; pointer-events: none; }
+    .hint { min-height: 26px; margin: 4px 0 0; font-size: 14px; }
+    .primary { width: 100%; margin-top: 12px; border-color: var(--pink); color: white; background: var(--pink); }
+    .primary:hover { border-color: var(--pink-dark); background: var(--pink-dark); }
+    .share { width: 100%; margin-top: 10px; }
+    .hidden { display: none !important; }
+    .final-actions { display: grid; gap: 10px; margin-top: 22px; }
+    .fine-print { margin: 20px 0 0; color: #8e8290; font-size: 12px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="sparkle" aria-hidden="true">💌</div>
+    <p class="eyebrow">A completely unbiased survey</p>
+    <h1>A Very Important<br> Date Questionnaire</h1>
+    <p class="intro">Please answer these highly scientific questions about our latest date. The buttons may be a little shy.</p>
+
+    <section id="quiz" aria-live="polite">
+      <p class="progress" id="progress"></p>
+      <h2 class="question" id="question"></h2>
+      <div class="answers" id="answers"></div>
+      <p class="hint" id="hint" aria-live="polite">Choose wisely. The wrong answers are nervous.</p>
+    </section>
+
+    <section id="finish" class="hidden" aria-live="polite">
+      <h2>Survey complete! 🎉</h2>
+      <p class="intro">Your answers have been submitted to the Department of Extremely Good Dates. One final, totally optional question:</p>
+      <h2 class="question">Would you like to go on another date?</h2>
+      <div class="final-actions" id="final-actions">
+        <button class="primary" id="yes">Yes, let's do it 😊</button>
+        <button id="later">Maybe / I'll let you know</button>
+      </div>
+      <p class="hint" id="final-hint" aria-live="polite"></p>
+    </section>
+
+    <button class="share" id="share" type="button">Send this quiz on WhatsApp ↗</button>
+    <p class="fine-print">No grades, no pressure. Just a tiny date recap.</p>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        prompt: "The overall date vibe was...",
+        options: ["A nice little outing", "Pretty lovely, actually", "A suspiciously good time"],
+        answer: 2
+      },
+      {
+        prompt: "What was the best part?",
+        options: ["The snacks / drinks", "The conversation", "Getting to hang out with you"],
+        answer: 2
+      },
+      {
+        prompt: "How did time behave while we were together?",
+        options: ["Like a normal clock", "A little too quickly", "It fully ignored the laws of physics"],
+        answer: 2
+      },
+      {
+        prompt: "The official, extremely scientific date rating?",
+        options: ["Needs more research", "Would recommend", "Five stars, would repeat"],
+        answer: 2
+      }
+    ];
+
+    const quiz = document.querySelector("#quiz");
+    const progress = document.querySelector("#progress");
+    const questionText = document.querySelector("#question");
+    const answers = document.querySelector("#answers");
+    const hint = document.querySelector("#hint");
+    const finish = document.querySelector("#finish");
+    let current = 0;
+
+    function renderQuestion() {
+      const item = questions[current];
+      progress.textContent = `Question ${current + 1} of ${questions.length}`;
+      questionText.textContent = item.prompt;
+      hint.textContent = "Choose wisely. The wrong answers are nervous.";
+      answers.replaceChildren();
+      item.options.forEach((label, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", () => {
+          if (index === item.answer) {
+            current += 1;
+            if (current === questions.length) {
+              quiz.classList.add("hidden");
+              finish.classList.remove("hidden");
+              document.querySelector("#yes").focus();
+            } else {
+              renderQuestion();
+              answers.querySelector("button")?.focus();
+            }
+            return;
+          }
+
+          const tries = Number(button.dataset.tries || 0) + 1;
+          button.dataset.tries = String(tries);
+          if (tries < 3) {
+            const maxX = Math.max(0, answers.clientWidth - button.offsetWidth);
+            const maxY = Math.max(0, answers.clientHeight - button.offsetHeight);
+            button.classList.add("dodging");
+            button.style.left = `${Math.random() * maxX}px`;
+            button.style.top = `${Math.random() * maxY}px`;
+            hint.textContent = "Nope! That answer has made a run for it. Try again 😅";
+          } else {
+            button.classList.add("vanishing");
+            button.disabled = true;
+            hint.textContent = "That option has officially left the date. Try another one!";
+            if (answers.querySelectorAll("button:not(:disabled)").length === 1) {
+              hint.textContent = "Only one answer left... surely this is a coincidence 😉";
+            }
+          }
+        });
+        answers.append(button);
+      });
+    }
+
+    document.querySelector("#yes").addEventListener("click", () => {
+      document.querySelector("#final-actions").classList.add("hidden");
+      document.querySelector("#final-hint").textContent = "Excellent answer. I will gladly accept this result 😌";
+    });
+    document.querySelector("#later").addEventListener("click", () => {
+      document.querySelector("#final-actions").classList.add("hidden");
+      document.querySelector("#final-hint").textContent = "No pressure at all — thanks for playing 💛";
+    });
+    document.querySelector("#share").addEventListener("click", async () => {
+      const text = "I made a tiny, very important quiz about our date 💌";
+      const url = window.location.href;
+      const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
+      window.open(whatsapp, "_blank", "noopener,noreferrer");
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
