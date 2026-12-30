@@ -2,13 +2,13 @@
 
 A small, mobile-friendly date recap quiz with playful answers that dodge away when clicked. The final invitation keeps both answers available, so there's no pressure to say yes.
 
-## Share it
+## Enable and share it
 
-The site is published with GitHub Pages at:
+The page is ready to publish at:
 
 https://sasquazhh.github.io/date-night-questionnaire/
 
-After the first deployment finishes, open that link and use **Send this quiz on WhatsApp** to share it. You can also copy the page URL and paste it into WhatsApp yourself.
+To turn on hosting, open the repository's **Settings → Pages**, set the build and deployment source to **GitHub Actions**, and save. The included workflow will publish the site; the link above will work once its deployment succeeds. Then open the link and use **Send this quiz on WhatsApp**, or copy and paste the URL into WhatsApp.
 
 ## Personalize the questions
 
