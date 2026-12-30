@@ -8,7 +8,7 @@ The page is ready to publish at:
 
 https://sasquazhh.github.io/date-night-questionnaire/
 
-To turn on hosting, open the repository's **Settings → Pages**, set the build and deployment source to **GitHub Actions**, and save. The included workflow will publish the site; the link above will work once its deployment succeeds. Then open the link and use **Send this quiz on WhatsApp**, or copy and paste the URL into WhatsApp.
+To turn on hosting, open the repository's **Settings → Pages**, set the build and deployment source to **GitHub Actions**, and save. If GitHub asks for approval to run the new workflow, approve it from the **Actions** tab. The included workflow will publish the site; the link above will work once its deployment succeeds. Then open the link and use **Send this quiz on WhatsApp**, or copy and paste the URL into WhatsApp.
 
 ## Personalize the questions
 
